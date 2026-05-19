@@ -36,7 +36,7 @@ class DBManager:
         try:
             self.conn = psycopg2.connect(
                 host="localhost",
-                database="employers-and-vacancies",
+                database="employers_and_vacancies",
                 user=self.user,
                 password=self.password,
                 port="5432",
@@ -172,12 +172,15 @@ class DBManager:
             self.connect()
             if self.conn:
                 cur = self.conn.cursor()
-                cur.execute(f"""
-                SELECT employer_name, vacancy_name, salary_from, salary_to, vacancy_alternate_url
-                FROM vacancies
-                JOIN employers USING(employer_id)
-                WHERE vacancy_name ILIKE '%{word}%';
-                """)
+                cur.execute(
+                    """
+                    SELECT employer_name, vacancy_name, salary_from, salary_to, vacancy_alternate_url
+                    FROM vacancies
+                    JOIN employers USING(employer_id)
+                    WHERE vacancy_name ILIKE %s;
+                    """,
+                    (f"%{word}%",),
+                )
                 result = cur.fetchall()
                 cur.close()
                 return result
